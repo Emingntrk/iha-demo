@@ -1,0 +1,11 @@
+{
+  "name": "swarmscope",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Synthetic swarm scene visualization studio",
+  "scripts": {
+    "serve": "node scripts/serve.mjs",
+    "test": "node --test tests/*.test.mjs"
+  },
+  "engines": { "node": ">=18" }
+}

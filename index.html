@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0a1421">
+  <meta name="description" content="SwarmScope sanal sürü sahnesi ve telemetri görselleştirmesi.">
+  <title>SwarmScope — Simulation Studio</title>
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="qr-markers.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><span class="brand-icon" aria-hidden="true"><svg viewBox="0 0 40 40" fill="none"><path d="m20 4 14 8v16l-14 8-14-8V12L20 4Z" stroke="currentColor" stroke-width="1.8"/><path d="m11 23 9-12 9 12-9-5-9 5Zm0 5 9-5 9 5" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></span><div><strong>SwarmScope</strong><small>SIMULATION STUDIO</small></div></div>
+    <div class="top-status"><span class="status-dot"></span> Sanal ortam <span class="version">v1.0</span></div>
+  </header>
+  <main class="layout">
+    <div class="intro"><div class="eyebrow"><span></span> VISUALIZATION WORKSPACE</div><h1>Sürü simülasyonu</h1><p>Önceden tanımlı sanal sahneleri ve örnek telemetriyi keşfet.</p></div>
+    <div class="workspace">
+      <section class="panel scene-panel" aria-labelledby="scene-title">
+        <div class="panel-head"><div><div class="eyebrow subtle">01 / SAHNE</div><h2 id="scene-title">3B görünüm</h2></div><span class="live-badge" id="play-state"><i></i> Oynatılıyor</span></div>
+        <div class="scene" id="scene-wrap">
+          <canvas id="scene" tabindex="0" aria-label="Sanal araç sahnesi. Klavye modu açıkken WASD veya yön tuşlarıyla seçili işareti hareket ettir."></canvas>
+          <div class="scene-hud"><span><i></i> VIRTUAL SCENE</span><span id="scene-label">AUTO / 5</span></div>
+          <div class="scene-hint" id="scene-hint">Otomatik görev gösterimi</div>
+          <button class="view-reset" id="reset-view" type="button" title="Görüşü sıfırla" aria-label="Görüşü sıfırla">◎</button>
+          <div class="direction-pad" aria-label="Dokunmatik yön kontrolleri" hidden>
+            <button type="button" data-key="w" aria-label="Yukarı">↑</button><button type="button" data-key="a" aria-label="Sol">←</button><button type="button" data-key="s" aria-label="Aşağı">↓</button><button type="button" data-key="d" aria-label="Sağ">→</button>
+          </div>
+        </div>
+        <div class="controls">
+          <div class="transport"><button class="play-button" id="toggle" type="button">Ⅱ <span>Duraklat</span></button><button class="icon-button" id="restart" type="button" title="Sahneyi baştan oynat" aria-label="Sahneyi baştan oynat">↻</button></div>
+          <label class="speed">Hız <select id="speed"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option></select></label>
+        </div>
+      </section>
+      <aside class="panel settings" aria-labelledby="settings-title">
+        <div class="eyebrow subtle">02 / SENARYO</div><h2 id="settings-title">Sahne ayarları</h2>
+        <p class="helper">Görsel dizilimi seç.</p>
+        <div class="presets" role="group" aria-label="Görsel dizilim">
+          <button class="preset" type="button" data-preset="vee" aria-pressed="true"><svg viewBox="0 0 60 36" aria-hidden="true"><g><circle cx="30" cy="6" r="3"/><circle cx="22" cy="14" r="3"/><circle cx="38" cy="14" r="3"/><circle cx="14" cy="22" r="3"/><circle cx="46" cy="22" r="3"/><circle cx="6" cy="30" r="3"/><circle cx="54" cy="30" r="3"/></g></svg><span>V dizilimi</span></button>
+          <button class="preset" type="button" data-preset="line" aria-pressed="false"><svg viewBox="0 0 60 36" aria-hidden="true"><g><circle cx="6" cy="18" r="3"/><circle cx="14" cy="18" r="3"/><circle cx="22" cy="18" r="3"/><circle cx="30" cy="18" r="3"/><circle cx="38" cy="18" r="3"/><circle cx="46" cy="18" r="3"/><circle cx="54" cy="18" r="3"/></g></svg><span>Çizgi</span></button>
+          <button class="preset" type="button" data-preset="ring" aria-pressed="false"><svg viewBox="0 0 60 36" aria-hidden="true"><g><circle cx="30" cy="4" r="3"/><circle cx="43" cy="8" r="3"/><circle cx="48" cy="18" r="3"/><circle cx="43" cy="28" r="3"/><circle cx="30" cy="32" r="3"/><circle cx="17" cy="28" r="3"/><circle cx="12" cy="18" r="3"/><circle cx="17" cy="8" r="3"/></g></svg><span>Çember</span></button>
+        </div>
+        <div class="divider"></div><div class="eyebrow subtle">03 / TELEMETRİ</div><h2>Canlı göstergeler</h2>
+        <div class="metrics"><div><span>Sanal araç</span><strong>5 <small>adet</small></strong></div><div><span>Sahne irtifası</span><strong id="altitude">84 <small>m</small></strong></div><div><span>Görsel hız</span><strong id="velocity">12.4 <small>m/s</small></strong></div><div><span>Geçen süre</span><strong id="elapsed">00:00</strong></div></div>
+      </aside>
+    </div>
+    <section class="panel auto-panel" aria-labelledby="auto-title">
+      <div class="task-heading"><div><div class="eyebrow subtle">04 / OTOMATİK GÖSTERİM</div><h2 id="auto-title">Sürü görev akışı</h2></div><button id="auto-replay" class="play-button" type="button">↻ Gösterimi başlat</button></div>
+      <p class="helper">Beş sanal işaret QR görevlerini sırayla gösterir ve üsse dönerek iniş yapar.</p>
+      <div class="auto-current"><strong id="auto-stage" aria-live="polite">Üsten kalkış</strong><span id="auto-percent">%0</span></div>
+      <div class="task-progress-track" id="auto-progress" role="progressbar" aria-label="Otomatik gösterim ilerlemesi" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span></span></div>
+      <ol class="auto-stages" id="auto-stages"><li>Üsten kalkış</li><li>QR 1 · Görsel kayıt</li><li>QR 2 · Alan görüntüsü</li><li>QR 3 · Özet kaydı</li><li>Üsse dönüş ve iniş</li></ol>
+    </section>
+    <section class="panel manual-panel" aria-labelledby="manual-title">
+      <div class="task-heading"><div><div class="eyebrow subtle">05 / MANUEL KONTROL</div><h2 id="manual-title">WASD ve QR görevleri</h2></div><span class="task-badge">Sanal tarama</span></div>
+      <p class="helper">Klavye modunu aç. Seçili işareti A, B ve C QR noktalarına sırayla götür. Yakında kısa süre kalınca sonraki görev açılır.</p>
+      <div class="task-controls manual-controls">
+        <label>Kontrol edilecek işaret <select id="manual-unit"></select></label>
+        <button id="manual-toggle" class="play-button" type="button" aria-pressed="false">Klavye modunu aç</button>
+        <button id="manual-reset" class="icon-button task-clear" type="button">Görevleri sıfırla</button>
+      </div>
+      <div class="manual-status"><strong id="manual-objective" aria-live="polite">Görev 1/3 · A işaretini tara</strong><span id="manual-read">Tarama bekleniyor</span></div>
+      <div class="task-progress-track" role="progressbar" aria-label="QR tarama ilerlemesi" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="manual-progress"><span></span></div>
+    </section>
+    <section class="panel task-panel" aria-labelledby="task-title">
+      <div class="task-heading"><div><div class="eyebrow subtle">06 / GÖREV KLİBİ</div><h2 id="task-title">Sanal görev kontrolü</h2></div><span class="task-badge">Görsel oynatma</span></div>
+      <p class="helper">Bir sahne işareti seç ve istasyonlar arasındaki hazır animasyonu oynat.</p>
+      <div class="task-controls">
+        <label>İşaret <select id="task-unit" aria-label="Sanal işaret"></select></label>
+        <label>Görev klibi <select id="task-clip"><option value="ab">İstasyon A → B</option><option value="ba">İstasyon B → A</option></select></label>
+        <button id="task-start" class="play-button" type="button">▶ Klibi başlat</button>
+        <button id="task-clear" class="icon-button task-clear" type="button">Sıfırla</button>
+      </div>
+      <div class="task-progress"><div class="task-progress-track" role="progressbar" aria-label="Görev klibi ilerlemesi" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="task-progress"><span></span></div><span id="task-status" aria-live="polite">Klip bekleniyor</span></div>
+    </section>
+    <div class="lower-grid">
+      <section class="panel chart-panel" aria-labelledby="chart-title"><div class="panel-head"><div><div class="eyebrow subtle">07 / SİNYAL</div><h2 id="chart-title">Örnek telemetri</h2></div><span class="legend"><i></i> İrtifa</span></div><canvas id="chart" aria-label="Örnek irtifa sinyali grafiği"></canvas></section>
+      <section class="panel log-panel" aria-labelledby="log-title"><div class="eyebrow subtle">08 / OLAYLAR</div><h2 id="log-title">Sahne günlüğü</h2><ol id="events" aria-live="polite"></ol></section>
+    </div>
+    <footer>SwarmScope · Yalnızca görselleştirme ve sentetik veriler</footer>
+  </main>
+</body>
+</html>
